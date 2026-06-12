@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+{% block title %}{{ action }} Donor - Donation System{% endblock %}
+{% block content %}
+<h1>{{ action }} Donor</h1>
+
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+<form method="post" class="form-card">
+  <label for="name">Name</label>
+  <input type="text" id="name" name="name" value="{{ form.name }}" {% if action == 'Edit' %}readonly{% else %}required{% endif %}>
+
+  <div class="form-row">
+    <div>
+      <label for="phone">Phone</label>
+      <input type="tel" id="phone" name="phone" value="{{ form.phone }}" required>
+    </div>
+    <div>
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" value="{{ form.email }}">
+    </div>
+  </div>
+
+  <label for="address">Address</label>
+  <input type="text" id="address" name="address" value="{{ form.address }}" required>
+
+  <div class="form-row">
+    <div>
+      <label for="city">City</label>
+      <input type="text" id="city" name="city" value="{{ form.city }}" required>
+    </div>
+    <div>
+      <label for="preferred_payment_method">Preferred Payment Method</label>
+      <select id="preferred_payment_method" name="preferred_payment_method" required>
+        {% for method in payment_methods %}
+        <option value="{{ method }}" {% if form.preferred_payment_method == method %}selected{% endif %}>{{ method }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <label for="notes">Notes</label>
+  <textarea id="notes" name="notes" rows="4">{{ form.notes }}</textarea>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">{{ action }}</button>
+    <a href="{{ request.route_url('donor_list') }}" class="btn btn-link">Cancel</a>
+  </div>
+</form>
+{% endblock %}

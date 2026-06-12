@@ -1,0 +1,56 @@
+{% extends "layout.html" %}
+{% block title %}Weekly Report - Donation System{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Weekly Report</h1>
+  {% if can_export %}
+  <a href="{{ request.route_url('report_pdf', report_type='weekly', _query=dict(request.params)) }}" class="btn btn-secondary">Download PDF</a>
+  {% endif %}
+</div>
+
+<form method="get" class="filter-form inline-filter">
+  <label>Week ending</label>
+  <input type="date" name="end_date" value="{{ report.period_end.isoformat() }}">
+  <button type="submit" class="btn btn-secondary">View</button>
+</form>
+
+<p class="subtitle">{{ report.period_start }} to {{ report.period_end }}</p>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-label">Weekly Total</span>
+    <span class="stat-value">{{ '%.2f'|format(report.stats.total) }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Previous Week</span>
+    <span class="stat-value">{{ '%.2f'|format(report.prev_total) }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Growth</span>
+    <span class="stat-value">{{ '%.1f'|format(report.growth_pct) }}%</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Donations</span>
+    <span class="stat-value">{{ report.stats.count }}</span>
+  </div>
+</div>
+
+{% if report.top_donors %}
+<h2>Top Donors</h2>
+<table class="data-table">
+  <thead><tr><th>Donor</th><th>Total</th></tr></thead>
+  <tbody>
+    {% for d in report.top_donors %}
+    <tr><td>{{ d.donor_name }}</td><td>{{ '%.2f'|format(d.total) }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% include "reports/_chart.html" %}
+
+<p class="report-nav">
+  <a href="{{ request.route_url('report_daily') }}">Daily Report</a> |
+  <a href="{{ request.route_url('report_monthly') }}">Monthly Report</a>
+</p>
+{% endblock %}

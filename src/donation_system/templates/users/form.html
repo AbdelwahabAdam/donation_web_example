@@ -1,0 +1,32 @@
+{% extends "layout.html" %}
+{% block title %}{{ action }} User - Donation System{% endblock %}
+{% block content %}
+<h1>{{ action }} User</h1>
+
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+<form method="post" class="form-card">
+  <label for="username">Username</label>
+  <input type="text" id="username" name="username" value="{{ form.username }}" {% if action == 'Edit' %}readonly{% else %}required{% endif %}>
+
+  <label for="full_name">Full Name</label>
+  <input type="text" id="full_name" name="full_name" value="{{ form.full_name }}" required>
+
+  <label for="role">Role</label>
+  <select id="role" name="role" required>
+    {% for role in roles %}
+    <option value="{{ role }}" {% if form.role == role %}selected{% endif %}>{{ role|capitalize }}</option>
+    {% endfor %}
+  </select>
+
+  <label for="password">Password {% if action == 'Edit' %}(leave blank to keep current){% endif %}</label>
+  <input type="password" id="password" name="password" {% if action == 'Create' %}required minlength="8"{% endif %}>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">{{ action }}</button>
+    <a href="{{ request.route_url('user_list') }}" class="btn btn-link">Cancel</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,16 @@
+[Unit]
+Description=Donation Management System (Gunicorn)
+After=network.target
+
+[Service]
+User=donation
+Group=donation
+WorkingDirectory=/opt/donation-system
+Environment="PATH=/opt/donation-system/venv/bin"
+EnvironmentFile=/opt/donation-system/.env
+ExecStart=/opt/donation-system/venv/bin/gunicorn --paste production.ini
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

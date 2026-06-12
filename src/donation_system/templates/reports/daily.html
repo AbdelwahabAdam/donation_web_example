@@ -1,0 +1,42 @@
+{% extends "layout.html" %}
+{% block title %}Daily Report - Donation System{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Daily Report</h1>
+  {% if can_export %}
+  <a href="{{ request.route_url('report_pdf', report_type='daily', _query=dict(request.params)) }}" class="btn btn-secondary">Download PDF</a>
+  {% endif %}
+</div>
+
+<form method="get" class="filter-form inline-filter">
+  <label>Date</label>
+  <input type="date" name="date" value="{{ report.period_start.isoformat() }}">
+  <button type="submit" class="btn btn-secondary">View</button>
+</form>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-label">Donations</span>
+    <span class="stat-value">{{ report.stats.count }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Total</span>
+    <span class="stat-value">{{ '%.2f'|format(report.stats.total) }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Average</span>
+    <span class="stat-value">{{ '%.2f'|format(report.stats.average) }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Largest</span>
+    <span class="stat-value">{{ '%.2f'|format(report.stats.largest) }}</span>
+  </div>
+</div>
+
+{% include "reports/_chart.html" %}
+
+<p class="report-nav">
+  <a href="{{ request.route_url('report_weekly') }}">Weekly Report</a> |
+  <a href="{{ request.route_url('report_monthly') }}">Monthly Report</a>
+</p>
+{% endblock %}

@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "donation-system"
+version = "1.0.0"
+description = "Lightweight donation management system"
+readme = "readme.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pyramid>=2.0",
+    "pyramid_jinja2>=2.10",
+    "pyramid_tm>=2.5",
+    "SQLAlchemy>=2.0",
+    "waitress>=3.0",
+    "gunicorn>=22.0",
+    "bcrypt>=4.0",
+    "reportlab>=4.0",
+    "matplotlib>=3.8",
+    "python-dateutil>=2.9",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "webtest"]
+
+[project.scripts]
+donation-system = "donation_system:main"
+donation-backup = "donation_system.scripts.backup:main"
+donation-report = "donation_system.scripts.reports:main"
+donation-init-db = "donation_system.scripts.init_db:main"
+donation-seed = "donation_system.scripts.seed:main"
+donation-sync-donors = "donation_system.scripts.sync_donors:main"
+
+[project.entry-points."paste.app_factory"]
+main = "donation_system:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+donation_system = ["templates/**/*", "static/**/*"]

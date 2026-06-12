@@ -1,0 +1,6 @@
+{% if chart_uri %}
+<div class="chart-container">
+  <h2>{% if report_type == 'daily' %}Hourly Donations{% else %}Donation Chart{% endif %}</h2>
+  <img src="{{ chart_uri }}" alt="Donation chart" class="report-chart">
+</div>
+{% endif %}

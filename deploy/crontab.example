@@ -1,0 +1,14 @@
+# Donation System Cron Jobs
+# Install with: crontab -e
+
+# Daily backup at 01:00 AM
+0 1 * * * /opt/donation-system/venv/bin/donation-backup --db-path /opt/donation-system/data/donations.db --backup-dir /opt/donation-system/backups --s3-bucket s3://donation-backups/ >> /opt/donation-system/logs/backup.log 2>&1
+
+# Daily report at 06:00 AM (with email if SMTP configured)
+0 6 * * * /opt/donation-system/venv/bin/donation-report daily --email >> /opt/donation-system/logs/reports.log 2>&1
+
+# Weekly report every Monday at 06:30 AM
+30 6 * * 1 /opt/donation-system/venv/bin/donation-report weekly --email >> /opt/donation-system/logs/reports.log 2>&1
+
+# Monthly report on the 1st at 07:00 AM
+0 7 1 * * /opt/donation-system/venv/bin/donation-report monthly --email >> /opt/donation-system/logs/reports.log 2>&1

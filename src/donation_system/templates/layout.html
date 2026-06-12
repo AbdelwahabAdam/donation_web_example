@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Donation System{% endblock %}</title>
+  <link rel="stylesheet" href="{{ request.static_url('donation_system:static/style.css') }}">
+</head>
+<body>
+  {% if request.authenticated_userid %}
+  <nav class="navbar">
+    <div class="nav-brand">Donation System</div>
+    <div class="nav-links">
+      <a href="{{ request.route_url('home') }}">Dashboard</a>
+      <a href="{{ request.route_url('donation_list') }}">Donations</a>
+      <a href="{{ request.route_url('report_daily') }}">Reports</a>
+      <a href="{{ request.route_url('donor_list') }}">Donors</a>
+      {% if request.has_permission('manage_users') %}
+      <a href="{{ request.route_url('user_list') }}">Users</a>
+      {% endif %}
+      {% if request.has_permission('view_audit_logs') %}
+      <a href="{{ request.route_url('audit_list') }}">Audit Log</a>
+      {% endif %}
+      {% if request.has_permission('manage_report_emails') %}
+      <a href="{{ request.route_url('report_email_list') }}">Report Emails</a>
+      {% endif %}
+      <a href="{{ request.route_url('profile') }}">{{ request.authenticated_userid }}</a>
+      <a href="{{ request.route_url('logout') }}">Logout</a>
+    </div>
+  </nav>
+  {% endif %}
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

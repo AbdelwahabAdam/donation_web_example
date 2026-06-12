@@ -1,0 +1,38 @@
+{% extends "layout.html" %}
+{% block title %}Users - Donation System{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Users</h1>
+  <a href="{{ request.route_url('user_new') }}" class="btn btn-primary">New User</a>
+</div>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Username</th>
+      <th>Full Name</th>
+      <th>Role</th>
+      <th>Status</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for user in users %}
+    <tr>
+      <td>{{ user.username }}</td>
+      <td>{{ user.full_name }}</td>
+      <td><span class="badge">{{ user.role }}</span></td>
+      <td>{% if user.is_active %}Active{% else %}Inactive{% endif %}</td>
+      <td class="actions-cell">
+        <a href="{{ request.route_url('user_edit', id=user.id) }}">Edit</a>
+        {% if user.is_active and user.username != request.authenticated_userid %}
+        <form method="post" action="{{ request.route_url('user_deactivate', id=user.id) }}" class="inline-form" onsubmit="return confirm('Deactivate this user?');">
+          <button type="submit" class="btn-link danger">Deactivate</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

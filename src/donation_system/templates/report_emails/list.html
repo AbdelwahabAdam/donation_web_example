@@ -1,0 +1,99 @@
+{% extends "layout.html" %}
+{% block title %}Report Emails - Donation System{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Report Emails</h1>
+  {% if smtp_configured %}
+  <span class="badge badge-success">SMTP Connected</span>
+  {% else %}
+  <span class="badge badge-warning">SMTP Not Configured</span>
+  {% endif %}
+</div>
+
+<p class="subtitle">Scheduled reports are sent <strong>To</strong> the admin email and <strong>CC</strong> all other recipients.</p>
+
+{% if not smtp_configured %}
+<div class="alert alert-error">
+  SMTP is not configured yet. You can add recipients now; emails will send once
+  <code>SMTP_HOST</code> and <code>SMTP_FROM</code> are set (see <code>.env.example</code>).
+</div>
+{% endif %}
+
+<div class="detail-card smtp-status">
+  <h2>SMTP Status</h2>
+  <dl class="detail-list">
+    <dt>Host</dt><dd>{{ smtp_host }}</dd>
+    <dt>From</dt><dd>{{ smtp_from }}</dd>
+    <dt>Delivery</dt>
+    <dd>{% if smtp_configured %}Ready{% else %}Waiting for SMTP configuration{% endif %}</dd>
+  </dl>
+</div>
+
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+{% if success %}
+<div class="alert alert-success">{{ success }}</div>
+{% endif %}
+
+<div class="form-card" style="margin-bottom: 1.5rem;">
+  <h2>Add Recipient</h2>
+  <form method="post" action="{{ request.route_url('report_email_add') }}">
+    <div class="form-row">
+      <div>
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required placeholder="name@example.com">
+      </div>
+      <div>
+        <label for="name">Name (optional)</label>
+        <input type="text" id="name" name="name" placeholder="Finance Team">
+      </div>
+    </div>
+    <label class="checkbox-label">
+      <input type="checkbox" name="as_admin"> Set as admin recipient (primary To address)
+    </label>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Add Email</button>
+    </div>
+  </form>
+</div>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Email</th>
+      <th>Name</th>
+      <th>Role</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in recipients %}
+    <tr>
+      <td>{{ r.email }}</td>
+      <td>{{ r.name or '-' }}</td>
+      <td>
+        {% if r.is_admin %}
+        <span class="badge badge-admin">Admin (To)</span>
+        {% else %}
+        <span class="badge">CC</span>
+        {% endif %}
+      </td>
+      <td class="actions-cell">
+        <a href="{{ request.route_url('report_email_edit', id=r.id) }}">Edit</a>
+        {% if not r.is_admin %}
+        <form method="post" action="{{ request.route_url('report_email_set_admin', id=r.id) }}" class="inline-form">
+          <button type="submit" class="btn-link">Make Admin</button>
+        </form>
+        {% endif %}
+        <form method="post" action="{{ request.route_url('report_email_delete', id=r.id) }}" class="inline-form" onsubmit="return confirm('Remove this email?');">
+          <button type="submit" class="btn-link danger">Remove</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4" class="empty">No report emails yet. Add recipients above.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

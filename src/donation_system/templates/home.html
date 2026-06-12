@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+{% block title %}Dashboard - Donation System{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<p class="subtitle">Welcome to the Donation Management System</p>
+
+<div class="card-grid">
+  <a href="{{ request.route_url('donation_list') }}" class="card">
+    <h2>Donations</h2>
+    <p>View, search, and manage donation records</p>
+  </a>
+  <a href="{{ request.route_url('report_daily') }}" class="card">
+    <h2>Daily Report</h2>
+    <p>Today's donation summary and chart</p>
+  </a>
+  <a href="{{ request.route_url('report_weekly') }}" class="card">
+    <h2>Weekly Report</h2>
+    <p>Weekly totals, growth, and top donors</p>
+  </a>
+  <a href="{{ request.route_url('report_monthly') }}" class="card">
+    <h2>Monthly Report</h2>
+    <p>Monthly analysis and distribution</p>
+  </a>
+  <a href="{{ request.route_url('donor_list') }}" class="card">
+    <h2>Donors</h2>
+    <p>Donor profiles, totals, and contact details</p>
+  </a>
+  {% if request.has_permission('manage_report_emails') %}
+  <a href="{{ request.route_url('report_email_list') }}" class="card">
+    <h2>Report Emails</h2>
+    <p>Configure who receives scheduled report PDFs</p>
+  </a>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "layout.html" %}
+{% block title %}{{ action }} Donation - Donation System{% endblock %}
+{% block content %}
+<h1>{{ action }} Donation</h1>
+
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+<form method="post" class="form-card">
+  <label for="donor_id">Donor</label>
+  <select id="donor_id" name="donor_id" required>
+    <option value="">Select a donor...</option>
+    {% for donor in donors %}
+    <option value="{{ donor.id }}" {% if form.donor_id|string == donor.id|string %}selected{% endif %}>
+      {{ donor.name }} ({{ donor.city }})
+    </option>
+    {% endfor %}
+  </select>
+  <p class="hint"><a href="{{ request.route_url('donor_new') }}">Add a new donor</a></p>
+
+  <div class="form-row">
+    <div>
+      <label for="amount">Amount</label>
+      <input type="number" step="0.01" id="amount" name="amount" value="{{ form.amount }}" required>
+    </div>
+    <div>
+      <label for="currency">Currency</label>
+      <input type="text" id="currency" name="currency" value="{{ form.currency }}" maxlength="10" required>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div>
+      <label for="donation_date">Donation Date</label>
+      <input type="date" id="donation_date" name="donation_date" value="{{ form.donation_date }}" required>
+    </div>
+    <div>
+      <label for="payment_method">Payment Method</label>
+      <select id="payment_method" name="payment_method" required>
+        {% for method in payment_methods %}
+        <option value="{{ method }}" {% if form.payment_method == method %}selected{% endif %}>{{ method }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <label for="notes">Notes</label>
+  <textarea id="notes" name="notes" rows="4">{{ form.notes }}</textarea>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">{{ action }}</button>
+    <a href="{{ request.route_url('donation_list') }}" class="btn btn-link">Cancel</a>
+  </div>
+</form>
+{% endblock %}

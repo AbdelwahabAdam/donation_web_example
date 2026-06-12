@@ -1,0 +1,70 @@
+{% extends "layout.html" %}
+{% block title %}Monthly Report - Donation System{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Monthly Report</h1>
+  {% if can_export %}
+  <a href="{{ request.route_url('report_pdf', report_type='monthly', _query=dict(request.params)) }}" class="btn btn-secondary">Download PDF</a>
+  {% endif %}
+</div>
+
+<form method="get" class="filter-form inline-filter">
+  <label>Year</label>
+  <input type="number" name="year" value="{{ report.period_start.year }}" min="2020" max="2100">
+  <label>Month</label>
+  <input type="number" name="month" value="{{ report.period_start.month }}" min="1" max="12">
+  <button type="submit" class="btn btn-secondary">View</button>
+</form>
+
+<p class="subtitle">{{ report.title }}</p>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-label">Monthly Total</span>
+    <span class="stat-value">{{ '%.2f'|format(report.stats.total) }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Previous Month</span>
+    <span class="stat-value">{{ '%.2f'|format(report.prev_total) }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Growth</span>
+    <span class="stat-value">{{ '%.1f'|format(report.growth_pct) }}%</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Donations</span>
+    <span class="stat-value">{{ report.stats.count }}</span>
+  </div>
+</div>
+
+{% if report.top_donors %}
+<h2>Top Donors</h2>
+<table class="data-table">
+  <thead><tr><th>Donor</th><th>Total</th></tr></thead>
+  <tbody>
+    {% for d in report.top_donors %}
+    <tr><td>{{ d.donor_name }}</td><td>{{ '%.2f'|format(d.total) }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% if report.distribution %}
+<h2>Payment Distribution</h2>
+<table class="data-table">
+  <thead><tr><th>Method</th><th>Total</th></tr></thead>
+  <tbody>
+    {% for item in report.distribution %}
+    <tr><td>{{ item.payment_method }}</td><td>{{ '%.2f'|format(item.total) }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% include "reports/_chart.html" %}
+
+<p class="report-nav">
+  <a href="{{ request.route_url('report_daily') }}">Daily Report</a> |
+  <a href="{{ request.route_url('report_weekly') }}">Weekly Report</a>
+</p>
+{% endblock %}

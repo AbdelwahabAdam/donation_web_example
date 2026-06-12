@@ -1,0 +1,41 @@
+{% extends "layout.html" %}
+{% block title %}{{ donor.name }} - Donation System{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{{ donor.name }}</h1>
+  {% if can_manage %}
+  <a href="{{ request.route_url('donor_edit', id=donor.id) }}" class="btn btn-primary">Edit</a>
+  {% endif %}
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-label">Total Donated</span>
+    <span class="stat-value">{{ '%.2f'|format(donor.total_donation_amount) }} EGP</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Donations</span>
+    <span class="stat-value">{{ donor.donation_count }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Last Donation</span>
+    <span class="stat-value">{{ donor.last_donation_date or 'N/A' }}</span>
+  </div>
+</div>
+
+<div class="detail-card">
+  <h2>Contact Details</h2>
+  <dl class="detail-list">
+    <dt>Phone</dt><dd>{{ donor.phone }}</dd>
+    <dt>Email</dt><dd>{{ donor.email or '-' }}</dd>
+    <dt>Address</dt><dd>{{ donor.address }}</dd>
+    <dt>City</dt><dd>{{ donor.city }}</dd>
+    <dt>Preferred Payment</dt><dd>{{ donor.preferred_payment_method }}</dd>
+    {% if donor.notes %}
+    <dt>Notes</dt><dd>{{ donor.notes }}</dd>
+    {% endif %}
+  </dl>
+</div>
+
+<p><a href="{{ request.route_url('donor_list') }}">&larr; Back to donors</a></p>
+{% endblock %}

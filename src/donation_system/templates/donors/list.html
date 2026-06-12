@@ -1,0 +1,83 @@
+{% extends "layout.html" %}
+{% block title %}Donors - Donation System{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Donors</h1>
+  {% if can_manage %}
+  <a href="{{ request.route_url('donor_new') }}" class="btn btn-primary">New Donor</a>
+  {% endif %}
+</div>
+
+<form method="get" class="filter-form">
+  <div class="filter-grid">
+    <div>
+      <label>Name</label>
+      <input type="text" name="name" value="{{ filters.get('name', '') }}">
+    </div>
+    <div>
+      <label>Phone</label>
+      <input type="text" name="phone" value="{{ filters.get('phone', '') }}">
+    </div>
+    <div>
+      <label>City</label>
+      <input type="text" name="city" value="{{ filters.get('city', '') }}">
+    </div>
+    <div>
+      <label>Preferred Method</label>
+      <select name="preferred_payment_method">
+        <option value="">All</option>
+        {% for method in payment_methods %}
+        <option value="{{ method }}" {% if filters.get('preferred_payment_method') == method %}selected{% endif %}>{{ method }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>Sort</label>
+      <select name="sort">
+        <option value="name_asc" {% if filters.get('sort', 'name_asc') == 'name_asc' %}selected{% endif %}>Name (A-Z)</option>
+        <option value="total_desc" {% if filters.get('sort') == 'total_desc' %}selected{% endif %}>Total (high)</option>
+        <option value="total_asc" {% if filters.get('sort') == 'total_asc' %}selected{% endif %}>Total (low)</option>
+        <option value="last_donation_desc" {% if filters.get('sort') == 'last_donation_desc' %}selected{% endif %}>Last donation</option>
+      </select>
+    </div>
+  </div>
+  <button type="submit" class="btn btn-secondary">Search</button>
+  <a href="{{ request.route_url('donor_list') }}" class="btn btn-link">Clear</a>
+</form>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Phone</th>
+      <th>City</th>
+      <th>Last Donation</th>
+      <th>Total Amount</th>
+      <th>Donations</th>
+      <th>Preferred Method</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for donor in donors %}
+    <tr>
+      <td><a href="{{ request.route_url('donor_view', id=donor.id) }}">{{ donor.name }}</a></td>
+      <td>{{ donor.phone }}</td>
+      <td>{{ donor.city }}</td>
+      <td>{{ donor.last_donation_date or '-' }}</td>
+      <td>{{ '%.2f'|format(donor.total_donation_amount) }} EGP</td>
+      <td>{{ donor.donation_count }}</td>
+      <td>{{ donor.preferred_payment_method }}</td>
+      <td class="actions-cell">
+        <a href="{{ request.route_url('donor_view', id=donor.id) }}">View</a>
+        {% if can_manage %}
+        <a href="{{ request.route_url('donor_edit', id=donor.id) }}">Edit</a>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8" class="empty">No donors found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

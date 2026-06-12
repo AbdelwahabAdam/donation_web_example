@@ -1,0 +1,19 @@
+{% extends "layout.html" %}
+{% block title %}Login - Donation System{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <h1>Sign In</h1>
+  {% if error %}
+  <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+  <form method="post" action="{{ request.route_url('login') }}">
+    <label for="username">Username</label>
+    <input type="text" id="username" name="username" required autofocus>
+
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" required>
+
+    <button type="submit" class="btn btn-primary">Login</button>
+  </form>
+</div>
+{% endblock %}
