@@ -41,43 +41,47 @@
       </select>
     </div>
   </div>
-  <button type="submit" class="btn btn-secondary">Search</button>
-  <a href="{{ request.route_url('donor_list') }}" class="btn btn-link">Clear</a>
+  <div class="filter-actions">
+    <button type="submit" class="btn btn-secondary">Search</button>
+    <a href="{{ request.route_url('donor_list') }}" class="btn btn-link">Clear</a>
+  </div>
 </form>
 
-<table class="data-table">
-  <thead>
-    <tr>
-      <th>Name</th>
-      <th>Phone</th>
-      <th>City</th>
-      <th>Last Donation</th>
-      <th>Total Amount</th>
-      <th>Donations</th>
-      <th>Preferred Method</th>
-      <th>Actions</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for donor in donors %}
-    <tr>
-      <td><a href="{{ request.route_url('donor_view', id=donor.id) }}">{{ donor.name }}</a></td>
-      <td>{{ donor.phone }}</td>
-      <td>{{ donor.city }}</td>
-      <td>{{ donor.last_donation_date or '-' }}</td>
-      <td>{{ '%.2f'|format(donor.total_donation_amount) }} EGP</td>
-      <td>{{ donor.donation_count }}</td>
-      <td>{{ donor.preferred_payment_method }}</td>
-      <td class="actions-cell">
-        <a href="{{ request.route_url('donor_view', id=donor.id) }}">View</a>
-        {% if can_manage %}
-        <a href="{{ request.route_url('donor_edit', id=donor.id) }}">Edit</a>
-        {% endif %}
-      </td>
-    </tr>
-    {% else %}
-    <tr><td colspan="8" class="empty">No donors found.</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Phone</th>
+        <th>City</th>
+        <th>Last Donation</th>
+        <th>Total Amount</th>
+        <th>Donations</th>
+        <th>Preferred Method</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for donor in donors %}
+      <tr>
+        <td data-label="Name"><a href="{{ request.route_url('donor_view', id=donor.id) }}">{{ donor.name }}</a></td>
+        <td data-label="Phone">{{ donor.phone }}</td>
+        <td data-label="City">{{ donor.city }}</td>
+        <td data-label="Last Donation">{{ donor.last_donation_date or '-' }}</td>
+        <td data-label="Total Amount">{{ '%.2f'|format(donor.total_donation_amount) }} EGP</td>
+        <td data-label="Donations">{{ donor.donation_count }}</td>
+        <td data-label="Preferred Method">{{ donor.preferred_payment_method }}</td>
+        <td class="actions-cell" data-label="Actions">
+          <a href="{{ request.route_url('donor_view', id=donor.id) }}">View</a>
+          {% if can_manage %}
+          <a href="{{ request.route_url('donor_edit', id=donor.id) }}">Edit</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="empty">No donors found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
 {% endblock %}

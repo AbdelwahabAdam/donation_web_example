@@ -7,7 +7,9 @@ User=donation
 Group=donation
 WorkingDirectory=/opt/donation-system
 Environment="PATH=/opt/donation-system/venv/bin"
-EnvironmentFile=/opt/donation-system/.env
+EnvironmentFile=-/opt/donation-system/.env
+ExecStartPre=/bin/mkdir -p /opt/donation-system/logs
+ExecStartPre=/bin/chown donation:donation /opt/donation-system/logs
 ExecStart=/opt/donation-system/venv/bin/gunicorn --paste production.ini
 Restart=always
 RestartSec=5

@@ -1,6 +1,7 @@
 """Donation Management System - Pyramid application."""
 
 import importlib.resources
+import os
 
 from donation_system.services.env import load_env
 
@@ -17,6 +18,14 @@ from donation_system.services.schema import ensure_donor_schema
 
 
 def main(global_config, **settings):
+    settings = dict(settings)
+    secret = os.environ.get("SECRET")
+    if secret:
+        settings["secret"] = secret
+    session_secret = os.environ.get("SESSION_SECRET") or secret
+    if session_secret:
+        settings["session_secret"] = session_secret
+
     engine = engine_from_config(settings, "sqlalchemy.")
     session_factory = sessionmaker(bind=engine)
     ensure_donor_schema(engine)

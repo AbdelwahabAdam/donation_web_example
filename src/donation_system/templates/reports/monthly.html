@@ -39,26 +39,36 @@
 
 {% if report.top_donors %}
 <h2>Top Donors</h2>
-<table class="data-table">
-  <thead><tr><th>Donor</th><th>Total</th></tr></thead>
-  <tbody>
-    {% for d in report.top_donors %}
-    <tr><td>{{ d.donor_name }}</td><td>{{ '%.2f'|format(d.total) }}</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
+<div class="table-wrap">
+  <table class="data-table">
+    <thead><tr><th>Donor</th><th>Total</th></tr></thead>
+    <tbody>
+      {% for d in report.top_donors %}
+      <tr>
+        <td data-label="Donor">{{ d.donor_name }}</td>
+        <td data-label="Total">{{ '%.2f'|format(d.total) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
 {% endif %}
 
 {% if report.distribution %}
 <h2>Payment Distribution</h2>
-<table class="data-table">
-  <thead><tr><th>Method</th><th>Total</th></tr></thead>
-  <tbody>
-    {% for item in report.distribution %}
-    <tr><td>{{ item.payment_method }}</td><td>{{ '%.2f'|format(item.total) }}</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
+<div class="table-wrap">
+  <table class="data-table">
+    <thead><tr><th>Method</th><th>Total</th></tr></thead>
+    <tbody>
+      {% for item in report.distribution %}
+      <tr>
+        <td data-label="Method">{{ item.payment_method }}</td>
+        <td data-label="Total">{{ '%.2f'|format(item.total) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
 {% endif %}
 
 {% include "reports/_chart.html" %}

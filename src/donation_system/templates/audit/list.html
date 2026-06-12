@@ -4,28 +4,30 @@
 <h1>Audit Log</h1>
 <p class="subtitle">Recent system activity (last 500 events)</p>
 
-<table class="data-table">
-  <thead>
-    <tr>
-      <th>Timestamp</th>
-      <th>User</th>
-      <th>Action</th>
-      <th>Record</th>
-      <th>Details</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for log in logs %}
-    <tr>
-      <td>{{ log.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
-      <td>{{ log.username }}</td>
-      <td>{{ log.action }}</td>
-      <td>{% if log.record_id %}{{ log.record_type }} #{{ log.record_id }}{% else %}-{% endif %}</td>
-      <td>{{ log.details or '' }}</td>
-    </tr>
-    {% else %}
-    <tr><td colspan="5" class="empty">No audit entries yet.</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Timestamp</th>
+        <th>User</th>
+        <th>Action</th>
+        <th>Record</th>
+        <th>Details</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in logs %}
+      <tr>
+        <td data-label="Timestamp">{{ log.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td data-label="User">{{ log.username }}</td>
+        <td data-label="Action">{{ log.action }}</td>
+        <td data-label="Record">{% if log.record_id %}{{ log.record_type }} #{{ log.record_id }}{% else %}-{% endif %}</td>
+        <td data-label="Details">{{ log.details or '' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="empty">No audit entries yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
 {% endblock %}

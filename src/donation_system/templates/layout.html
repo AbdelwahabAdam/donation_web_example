@@ -4,13 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Donation System{% endblock %}</title>
-  <link rel="stylesheet" href="{{ request.static_url('donation_system:static/style.css') }}">
+  <link rel="stylesheet" href="{{ request.static_url('donation_system:static/style.css') }}?v=3">
 </head>
 <body>
   {% if request.authenticated_userid %}
   <nav class="navbar">
-    <div class="nav-brand">Donation System</div>
-    <div class="nav-links">
+    <div class="nav-header">
+      <div class="nav-brand">Donation System</div>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu">
+        <span class="nav-toggle-icon" aria-hidden="true">☰</span>
+        <span class="nav-toggle-label">Menu</span>
+      </button>
+    </div>
+    <div class="nav-links" id="nav-menu">
       <a href="{{ request.route_url('home') }}">Dashboard</a>
       <a href="{{ request.route_url('donation_list') }}">Donations</a>
       <a href="{{ request.route_url('report_daily') }}">Reports</a>
@@ -24,8 +30,8 @@
       {% if request.has_permission('manage_report_emails') %}
       <a href="{{ request.route_url('report_email_list') }}">Report Emails</a>
       {% endif %}
-      <a href="{{ request.route_url('profile') }}">{{ request.authenticated_userid }}</a>
-      <a href="{{ request.route_url('logout') }}">Logout</a>
+      <a href="{{ request.route_url('profile') }}" class="nav-profile">{{ request.authenticated_userid }}</a>
+      <a href="{{ request.route_url('logout') }}" class="nav-logout">Logout</a>
     </div>
   </nav>
   {% endif %}
@@ -33,5 +39,27 @@
   <main class="container">
     {% block content %}{% endblock %}
   </main>
+
+  {% if request.authenticated_userid %}
+  <script>
+  (function () {
+    var toggle = document.querySelector('.nav-toggle');
+    var menu = document.getElementById('nav-menu');
+    if (!toggle || !menu) return;
+    toggle.addEventListener('click', function () {
+      var open = menu.classList.toggle('is-open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    });
+    menu.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', function () {
+        menu.classList.remove('is-open');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-label', 'Open menu');
+      });
+    });
+  })();
+  </script>
+  {% endif %}
 </body>
 </html>

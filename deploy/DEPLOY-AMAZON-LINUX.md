@@ -107,27 +107,21 @@ chmod +x deploy/install.sh
 sudo bash deploy/install.sh
 ```
 
-The script:
+The script automatically uses **Python 3.11** when available, creates `/opt/donation-system/.env`, and runs all app commands from `/opt/donation-system`.
 
-- Installs the app under `/opt/donation-system`
-- Creates the `donation` system user
-- Creates a virtualenv and installs Python dependencies
-- Initializes the SQLite database and default **admin** user
-- Installs and starts the systemd service
-
-### Fix Python version (required on Amazon Linux)
-
-The install script uses system `python3` (3.9). Recreate the venv with Python 3.11:
+If you already ran an older install script manually, sync the updated code and run:
 
 ```bash
-sudo rm -rf /opt/donation-system/venv
-sudo -u donation python3.11 -m venv /opt/donation-system/venv
-sudo -u donation /opt/donation-system/venv/bin/pip install --upgrade pip
-sudo -u donation /opt/donation-system/venv/bin/pip install -e /opt/donation-system
-sudo -u donation /opt/donation-system/venv/bin/donation-init-db \
-  --database-url "sqlite:////opt/donation-system/data/donations.db"
+cd ~/donation-system
+sudo rsync -a --exclude venv --exclude data --exclude .git ./ /opt/donation-system/
+sudo chown -R donation:donation /opt/donation-system
+sudo -u donation bash -c 'cd /opt/donation-system && /opt/donation-system/venv/bin/pip install -e /opt/donation-system'
+sudo -u donation bash -c 'cd /opt/donation-system && /opt/donation-system/venv/bin/donation-init-db \
+  --database-url "sqlite:////opt/donation-system/data/donations.db"'
 sudo systemctl restart donation-system
 ```
+
+**Important:** Always run `donation-*` commands as the `donation` user **from `/opt/donation-system`**, not from your home directory. Otherwise `sudo -u donation` may try to read `.env` in `/home/ec2-user/...` and fail with `Permission denied`.
 
 ### t3.micro memory tip
 
@@ -196,18 +190,19 @@ sudo cp /opt/donation-system/deploy/nginx.conf /etc/nginx/conf.d/donation-system
 sudo sed -i 's/example.org/YOUR_DOMAIN/g' /etc/nginx/conf.d/donation-system.conf
 ```
 
-For initial HTTP-only testing (before SSL), create a simple config:
+For initial HTTP-only testing (before SSL), use the bundled config — **no separate `/static/` folder**; CSS is served by the app:
+
+```bash
+sudo cp /opt/donation-system/deploy/nginx-http.conf /etc/nginx/conf.d/donation-system.conf
+```
+
+Or paste equivalent:
 
 ```bash
 sudo tee /etc/nginx/conf.d/donation-system.conf <<'EOF'
 server {
     listen 80;
-    server_name YOUR_DOMAIN;
-
-    location /static/ {
-        alias /opt/donation-system/static/;
-        expires 7d;
-    }
+    server_name _;
 
     location / {
         proxy_pass http://127.0.0.1:8000;
@@ -220,21 +215,12 @@ server {
 EOF
 ```
 
-Replace `YOUR_DOMAIN` with your domain or `_` to accept any hostname.
-
 ### SELinux (Amazon Linux default: enforcing)
 
 Allow Nginx to proxy to Gunicorn:
 
 ```bash
 sudo setsebool -P httpd_can_network_connect 1
-```
-
-Allow Nginx to serve static files from `/opt`:
-
-```bash
-sudo semanage fcontext -a -t httpd_sys_content_t "/opt/donation-system/static(/.*)?"
-sudo restorecon -Rv /opt/donation-system/static
 ```
 
 Test and start Nginx:
@@ -395,15 +381,58 @@ sudo -u donation /opt/donation-system/venv/bin/donation-seed \
 
 ## Updating the Application
 
+There are **two machines** involved:
+
+| Location | Path | Role |
+|----------|------|------|
+| Your PC | `G:\Devops_Hopa\Live example donation` | Where you edit code in Cursor |
+| EC2 home | `~/donation_web_example` | Staging copy on the server |
+| EC2 production | `/opt/donation-system` | What Gunicorn actually runs |
+
+**`rsync` on EC2 only copies `~/donation_web_example` → `/opt/donation-system`.**  
+It does **not** pull changes from your Windows PC. If you edit locally but never upload, the server stays on the old version.
+
+### Step 1 — Upload from Windows (required after local changes)
+
+PowerShell on your PC:
+
+```powershell
+scp -i C:\path\to\your-key.pem -r "G:\Devops_Hopa\Live example donation\*" ec2-user@51.20.60.210:~/donation_web_example/
+```
+
+Or use Git: push from PC, then `git pull` in `~/donation_web_example` on EC2.
+
+### Step 2 — Apply on the server
+
 ```bash
-cd ~/donation-system
-git pull   # or re-upload files
+cd ~/donation_web_example
+chmod +x deploy/update-server.sh
+./deploy/update-server.sh
+```
+
+Or manually:
+
+```bash
+cd ~/donation_web_example
 sudo rsync -a --exclude venv --exclude data --exclude .git ./ /opt/donation-system/
 sudo chown -R donation:donation /opt/donation-system
-sudo -u donation /opt/donation-system/venv/bin/pip install -e /opt/donation-system
-sudo -u donation cp -r src/donation_system/static/* /opt/donation-system/static/
+sudo -u donation bash -c 'cd /opt/donation-system && /opt/donation-system/venv/bin/pip install -e /opt/donation-system'
 sudo systemctl restart donation-system
 ```
+
+**Always restart `donation-system`** after template or Python changes — Gunicorn caches them until restart.
+
+### Verify the source folder is actually new
+
+On EC2:
+
+```bash
+grep nav-toggle ~/donation_web_example/src/donation_system/templates/layout.html
+grep nav-toggle /opt/donation-system/src/donation_system/templates/layout.html
+```
+
+If the **home** folder has no `nav-toggle`, upload from your PC first (Step 1).  
+If **home** has it but **/opt** does not, run Step 2 again.
 
 ---
 
@@ -411,8 +440,9 @@ sudo systemctl restart donation-system
 
 | Problem | Fix |
 |---------|-----|
+| `Permission denied: '/home/ec2-user/.../.env'` | Run from app dir: `sudo -u donation bash -c 'cd /opt/donation-system && ...'` (see step 4) |
 | 502 Bad Gateway | Check `systemctl status donation-system`; ensure Gunicorn listens on `127.0.0.1:8000` |
-| Nginx permission denied on static files | Run SELinux `restorecon` commands in step 6 |
+| Nginx serving stale CSS | Remove `location /static/` from Nginx; proxy everything to Gunicorn (see `deploy/nginx-http.conf`) |
 | Nginx can't reach Gunicorn | `sudo setsebool -P httpd_can_network_connect 1` |
 | Out of memory on t3.micro | Set `workers = 1` in `production.ini`; consider t3.small |
 | Certbot fails | Confirm DNS A record points to EC2; port 80 open in security group |

@@ -7,7 +7,7 @@
 <div class="alert alert-error">{{ error }}</div>
 {% endif %}
 
-<form method="post" class="form-card">
+<form method="post" class="form-card form-card-wide">
   <label for="username">Username</label>
   <input type="text" id="username" name="username" value="{{ form.username }}" {% if action == 'Edit' %}readonly{% else %}required{% endif %}>
 

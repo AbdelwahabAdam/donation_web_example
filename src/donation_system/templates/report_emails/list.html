@@ -36,7 +36,7 @@
 <div class="alert alert-success">{{ success }}</div>
 {% endif %}
 
-<div class="form-card" style="margin-bottom: 1.5rem;">
+<div class="form-card form-card-wide">
   <h2>Add Recipient</h2>
   <form method="post" action="{{ request.route_url('report_email_add') }}">
     <div class="form-row">
@@ -58,42 +58,44 @@
   </form>
 </div>
 
-<table class="data-table">
-  <thead>
-    <tr>
-      <th>Email</th>
-      <th>Name</th>
-      <th>Role</th>
-      <th>Actions</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for r in recipients %}
-    <tr>
-      <td>{{ r.email }}</td>
-      <td>{{ r.name or '-' }}</td>
-      <td>
-        {% if r.is_admin %}
-        <span class="badge badge-admin">Admin (To)</span>
-        {% else %}
-        <span class="badge">CC</span>
-        {% endif %}
-      </td>
-      <td class="actions-cell">
-        <a href="{{ request.route_url('report_email_edit', id=r.id) }}">Edit</a>
-        {% if not r.is_admin %}
-        <form method="post" action="{{ request.route_url('report_email_set_admin', id=r.id) }}" class="inline-form">
-          <button type="submit" class="btn-link">Make Admin</button>
-        </form>
-        {% endif %}
-        <form method="post" action="{{ request.route_url('report_email_delete', id=r.id) }}" class="inline-form" onsubmit="return confirm('Remove this email?');">
-          <button type="submit" class="btn-link danger">Remove</button>
-        </form>
-      </td>
-    </tr>
-    {% else %}
-    <tr><td colspan="4" class="empty">No report emails yet. Add recipients above.</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Email</th>
+        <th>Name</th>
+        <th>Role</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in recipients %}
+      <tr>
+        <td data-label="Email">{{ r.email }}</td>
+        <td data-label="Name">{{ r.name or '-' }}</td>
+        <td data-label="Role">
+          {% if r.is_admin %}
+          <span class="badge badge-admin">Admin (To)</span>
+          {% else %}
+          <span class="badge">CC</span>
+          {% endif %}
+        </td>
+        <td class="actions-cell" data-label="Actions">
+          <a href="{{ request.route_url('report_email_edit', id=r.id) }}">Edit</a>
+          {% if not r.is_admin %}
+          <form method="post" action="{{ request.route_url('report_email_set_admin', id=r.id) }}" class="inline-form">
+            <button type="submit" class="btn-link">Make Admin</button>
+          </form>
+          {% endif %}
+          <form method="post" action="{{ request.route_url('report_email_delete', id=r.id) }}" class="inline-form" onsubmit="return confirm('Remove this email?');">
+            <button type="submit" class="btn-link danger">Remove</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="empty">No report emails yet. Add recipients above.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
 {% endblock %}
